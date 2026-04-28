@@ -62,6 +62,4 @@ def time_to_expiry(token: OAuth2Token) -> float:
 
 def time_to_refresh_expiry(token: OAuth2Token) -> float:
     """Time in seconds until OAuth2Token refresh_token expires."""
-    expire_time = datetime.fromtimestamp(token.refresh_token_expires_at)
-    expires_in = (expire_time - datetime.now()).total_seconds()
-    return max(0.0, expires_in)
+    pass

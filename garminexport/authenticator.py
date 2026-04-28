@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 
 def mfa_code_prompt() -> str:
     """Prompts the user to enter an Multi-Factor Authentication code."""
-    return input('Enter MFA code sent to you> ')
+    pass
 
 
 def ensure_authenticated(client_function):
@@ -25,20 +25,7 @@ def ensure_authenticated(client_function):
     def ensure_session(*args, **kwargs):
         """Sets an authenticated session attribute for the calling GarminClient
         object."""
-        client_object = args[0]  # The calling GarminClient object.
-        # Sanity checks.
-        if not hasattr(client_object, 'authenticator'):
-            raise Exception('GarminClient missing "authenticator" attribute')
-        if not hasattr(client_object, 'session'):
-            raise Exception('GarminClient missing "session" attribute')
-
-        # Clean up any prior session.
-        if client_object.session:
-            client_object.session.close()
-        # Ensure an authenticated session prior to making the method call.
-        session = client_object.authenticator.ensure_authenticated_session()
-        client_object.session = session
-        return client_function(*args, **kwargs)
+        pass
 
     return ensure_session
 

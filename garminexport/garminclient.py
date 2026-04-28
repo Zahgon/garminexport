@@ -92,17 +92,7 @@ class GarminClient(object):
         :returns: The full list of activity identifiers (along with their
           starting timestamps).
         """
-        ids = []
-        batch_size = 100
-        # fetch in batches since the API doesn't allow more than a certain
-        # number of activities to be retrieved on every invocation
-        for start_index in range(0, sys.maxsize, batch_size):
-            next_batch = self._fetch_activity_ids_and_ts(
-                start_index, batch_size)
-            if not next_batch:
-                break
-            ids.extend(next_batch)
-        return ids
+        pass
 
     @ensure_authenticated
     def _fetch_activity_ids_and_ts(self, start_index, max_limit: int = 100) \
@@ -119,31 +109,7 @@ class GarminClient(object):
 
         :returns: A list of activity JSON dicts describing the activity
         """
-        log.debug("fetching activities %d through %d ...",
-                  start_index, start_index + max_limit - 1)
-        response = self.session.get(
-            "https://connectapi.garmin.com/activitylist-service/activities/search/activities",
-            params={"start": start_index, "limit": max_limit})
-        if response.status_code != 200:
-            raise Exception(
-                u"failed to fetch activities {} to {} types: {}\n{}".format(
-                    start_index, (start_index + max_limit - 1),
-                    response.status_code,
-                    response.text))
-        activities = json.loads(response.text)
-        if not activities:
-            # index out of bounds or empty account
-            return []
-
-        entries = []
-        for activity in activities:
-            id = int(activity["activityId"])
-            timestamp_utc = dateutil.parser.parse(activity["startTimeGMT"])
-            # make sure UTC timezone gets set
-            timestamp_utc = timestamp_utc.replace(tzinfo=dateutil.tz.tzutc())
-            entries.append((id, timestamp_utc))
-        log.debug("got %d activities.", len(entries))
-        return entries
+        pass
 
     @ensure_authenticated
     def get_activity_summary(self, activity_id: int) -> dict:
@@ -170,11 +136,7 @@ class GarminClient(object):
         :param activity_id: Activity identifier.
         :returns: The activity details as a JSON dict.
         """
-        response = self.session.get(
-            "https://connectapi.garmin.com/activity-service/activity/{}/details".
-            format(activity_id))
-        require_status(response, 200)
-        return json.loads(response.text)
+        pass
 
     @ensure_authenticated
     def get_activity_gpx(self, activity_id: int) -> str:
@@ -187,17 +149,7 @@ class GarminClient(object):
         :returns: The GPX representation of the activity as an XML string
           or ``None`` if the activity couldn't be exported to GPX.
         """
-        response = self.session.get(
-            "https://connectapi.garmin.com/download-service/export/gpx/activity/{}"
-            .format(activity_id))
-
-        # A 404 (Not Found) or 204 (No Content) response are both indicators
-        # of a gpx file not being available for the activity. It may, for
-        # example be a manually entered activity without any device data.
-        if response.status_code in (404, 204):
-            return None
-        require_status(response, 200)
-        return response.text
+        pass
 
     @ensure_authenticated
     def get_activity_tcx(self, activity_id: int) -> str:
@@ -211,14 +163,7 @@ class GarminClient(object):
         :returns: The TCX representation of the activity as an XML string
           or ``None`` if the activity cannot be exported to TCX.
         """
-
-        response = self.session.get(
-            "https://connectapi.garmin.com/download-service/export/tcx/activity/{}"
-            .format(activity_id))
-        if response.status_code == 404:
-            return None
-        require_status(response, 200)
-        return response.text
+        pass
 
     def get_original_activity(self, activity_id: int) -> (str, str):
         """Return the original file that was uploaded for an activity.
@@ -230,26 +175,7 @@ class GarminClient(object):
         :returns: A tuple of the file type (e.g. 'fit', 'tcx', 'gpx') and
           its contents, or :obj:`(None,None)` if no file is found.
         """
-        response = self.session.get(
-            "https://connectapi.garmin.com/download-service/files/activity/{}"
-            .format(activity_id))
-        # A 404 (Not Found) response is a clear indicator of a missing .fit
-        # file. As of lately, the endpoint appears to have started to
-        # respond with 500 "NullPointerException" on attempts to download a
-        # .fit file for an activity without one.
-        if response.status_code in [404, 500]:
-            # Manually entered activity, no file source available
-            return None, None
-        require_status(response, 200)
-
-        # return the first entry from the zip archive where the filename is
-        # activity_id (should be the only entry!)
-        zip_file = zipfile.ZipFile(BytesIO(response.content), mode="r")
-        for path in zip_file.namelist():
-            fn, ext = os.path.splitext(path)
-            if fn.startswith(str(activity_id)):
-                return ext[1:], zip_file.open(path).read()
-        return None, None
+        pass
 
     def get_activity_fit(self, activity_id: int) -> str:
         """Return a FIT representation for a given activity. If the activity
@@ -262,11 +188,7 @@ class GarminClient(object):
         :returns: A string with a FIT file for the activity or :obj:`None`
           if no FIT source exists for this activity (e.g., entered manually).
         """
-        fmt, orig_file = self.get_original_activity(activity_id)
-        # if the file extension of the original activity file isn't 'fit',
-        # this activity was uploaded in a different format (e.g. gpx/tcx)
-        # and cannot be exported to fit
-        return orig_file if fmt == 'fit' else None
+        pass
 
     @ensure_authenticated
     def upload_activity(self, file: str, format: str = None, name: str = None, \
@@ -346,16 +268,7 @@ class GarminClient(object):
         :returns: Garmin's internalId for the newly-created activity, or
           :obj:`None` if upload is still processing.
         """
-        response = self.session.get(poll_url)
-        if response.status_code == 201 and response.headers["location"]:
-            # Location header should be of form:
-            # https://connectapi.garmin.com/activity-service/activity/<id>
-            return int(os.path.basename(response.headers["location"]))
-        elif response.status_code == 202:
-            # Still processing.
-            return None
-        else:
-            response.raise_for_status()
+        pass
 
 
 def require_status(resp: requests.Response, want_code: int):
